@@ -139,7 +139,6 @@ code = code.replace(
 
 # Remove the end-of-level activity caption as part of the no-level-text build.
 replace_once(
-    '        auto win = CCDirector::get()->getWinSize();\n'
     '        auto* label = CCLabelBMFont::create("Click Before Frames was on", "bigFont.fnt");\n'
     '        label->setScale(0.35f);\n'
     '        label->setColor({ 150, 205, 255 });\n'
