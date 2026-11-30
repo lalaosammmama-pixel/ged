@@ -35,7 +35,7 @@ jobs:
         with:
           sdk: given
           target: Win64
-          bindings-ref: 90f0dbe5390da4eef726d553a0159deeb96312fd
+          bindings-ref: b9817432430b9ec50671f73acda1b8198a76b16d
 
       - name: Verify the generated package
         shell: bash
