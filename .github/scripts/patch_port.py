@@ -129,6 +129,20 @@ code = code.replace(
     "std::filesystem::path(Mod::get()->getSaveDir().string())",
 )
 
+# Remove the end-of-level activity caption as part of the no-level-text build.
+replace_once(
+    '        auto win = CCDirector::get()->getWinSize();\n'
+    '        auto* label = CCLabelBMFont::create("Click Before Frames was on", "bigFont.fnt");\n'
+    '        label->setScale(0.35f);\n'
+    '        label->setColor({ 150, 205, 255 });\n'
+    '        label->setOpacity(170);\n'
+    '        label->setAnchorPoint({ 1.f, 1.f });\n'
+    '        label->setPosition({ win.width - 6.f, win.height - 4.f });\n'
+    '        this->addChild(label, 100);\n',
+    "",
+    "end-of-level activity caption",
+)
+
 # Guard against accidentally leaving any of the removed features wired in.
 for token in (
     "buf.autoTag", "buf.watermark", "buf.saveDing", "refreshWatermark",
