@@ -121,6 +121,14 @@ if "gd::vector" not in code:
     raise SystemExit("Compatibility patch failed: expected gd::vector signatures")
 code = code.replace("gd::vector", "std::vector")
 
+# The local Mod* alias is used by the console export path as well.
+if "mod->getSaveDir()" not in code:
+    raise SystemExit("Compatibility patch failed: no mod->getSaveDir() calls")
+code = code.replace(
+    "mod->getSaveDir()",
+    "std::filesystem::path(mod->getSaveDir().string())",
+)
+
 # Geode 6.1.0 returns asp::fs::Path from getSaveDir(); convert to std::filesystem::path.
 if "Mod::get()->getSaveDir()" not in code:
     raise SystemExit("Compatibility patch failed: no Mod::get()->getSaveDir() calls")
