@@ -23,7 +23,7 @@ jobs:
           git clone --depth 1 --branch qol https://github.com/raresdalas1009/-predictive-input-buffer.git upstream
           cp upstream/CMakeLists.txt upstream/mod.json .
           cp -R upstream/src upstream/resources .
-          base64 -d assets/auto-claim-128.png.b64 > logo.png
+          python -c "import base64,pathlib; p=pathlib.Path('assets/auto-claim-128.png.b64'); pathlib.Path('logo.png').write_bytes(base64.b64decode(p.read_text().strip(), validate=True))"
           python .github/scripts/patch_port.py
           python -m json.tool mod.json > /dev/null
           test -s logo.png
