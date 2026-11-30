@@ -1,0 +1,67 @@
+name: Build Automatic Quests for GD 2.2091
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Windows x64 .geode
+    runs-on: windows-latest
+    steps:
+      - name: Checkout build scripts
+        uses: actions/checkout@v4
+
+      - name: Fetch original Click Before Frames source and apply customizations
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch qol https://github.com/raresdalas1009/-predictive-input-buffer.git upstream
+          cp upstream/CMakeLists.txt upstream/mod.json upstream/about.md .
+          cp -R upstream/src upstream/resources .
+          base64 -d assets/auto-claim-128.png.b64 > logo.png
+          python .github/scripts/patch_port.py
+          python -m json.tool mod.json > /dev/null
+          test -s logo.png
+
+      - name: Build against Geode 6.1.0 / GD 2.2091
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: given
+          target: Win64
+
+      - name: Verify the generated package
+        shell: bash
+        env:
+          OUTPUT_DIR: ${{ steps.build.outputs.build-output }}
+        run: |
+          python - <<'PY'
+          import glob, json, os, zipfile
+          files = glob.glob(os.path.join(os.environ["OUTPUT_DIR"], "*.geode"))
+          if len(files) != 1:
+              raise SystemExit(f"Expected one .geode package, found: {files}")
+          with zipfile.ZipFile(files[0]) as z:
+              meta = json.loads(z.read("mod.json"))
+              assert meta["id"] == "glow12.autoquests", meta
+              assert meta["name"] == "Automatic Quests", meta
+              assert meta["developer"] == "glow12", meta
+              assert meta["version"] == "v1.1.2", meta
+              assert meta["geode"] == "6.1.0", meta
+              assert meta["gd"]["win"] == "2.2091", meta
+              assert "glow12.autoquests.dll" in z.namelist(), z.namelist()
+              assert "logo.png" in z.namelist(), z.namelist()
+              assert "save-ding" not in meta.get("settings", {}), meta.get("settings", {}).keys()
+          print("Verified:", files[0])
+          PY
+
+      - name: Upload Windows .geode
+        uses: actions/upload-artifact@v4
+        with:
+          name: Automatic-Quests-v1.1.2-GD-2.2091
+          path: ${{ steps.build.outputs.build-output }}/*.geode
+          if-no-files-found: error
