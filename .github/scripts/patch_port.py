@@ -87,6 +87,48 @@ sub_once(
     re.MULTILINE,
 )
 
+# Port source interfaces changed in GD 2.2091 / Geode 6.1.0.
+def replace_once(old: str, new: str, label: str) -> None:
+    global code
+    count = code.count(old)
+    if count != 1:
+        raise SystemExit(f"Compatibility patch failed: expected one {label}, found {count}")
+    code = code.replace(old, new, 1)
+
+replace_once(
+    "bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {",
+    "bool init(GJGameLevel* level, bool dontCreateObjects) {",
+    "PlayLayer::init override signature",
+)
+replace_once(
+    "PlayLayer::init(level, useReplay, dontCreateObjects)",
+    "PlayLayer::init(level, dontCreateObjects)",
+    "PlayLayer::init base call",
+)
+replace_once(
+    "        ghost->m_stateNoStickX = real->m_stateNoStickX;\n",
+    "",
+    "removed PlayerObject m_stateNoStickX fields",
+)
+replace_once(
+    "        ghost->m_stateNoStickY = real->m_stateNoStickY;\n",
+    "",
+    "removed PlayerObject m_stateNoStickY fields",
+)
+
+# GD 2.2091 bindings use std::vector instead of the old gd::vector alias.
+if "gd::vector" not in code:
+    raise SystemExit("Compatibility patch failed: expected gd::vector signatures")
+code = code.replace("gd::vector", "std::vector")
+
+# Geode 6.1.0 returns asp::fs::Path from getSaveDir(); convert to std::filesystem::path.
+if "Mod::get()->getSaveDir()" not in code:
+    raise SystemExit("Compatibility patch failed: no Mod::get()->getSaveDir() calls")
+code = code.replace(
+    "Mod::get()->getSaveDir()",
+    "std::filesystem::path(Mod::get()->getSaveDir().string())",
+)
+
 # Guard against accidentally leaving any of the removed features wired in.
 for token in (
     "buf.autoTag", "buf.watermark", "buf.saveDing", "refreshWatermark",
